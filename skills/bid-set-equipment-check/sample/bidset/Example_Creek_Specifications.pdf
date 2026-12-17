@@ -1,0 +1,203 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 6 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 444 >>
+stream
+BT /F1 10 Tf 12 TL
+54 738 Td
+(EXAMPLE CREEK WRF PHASE 2) Tj T*
+(TRANSFER PUMPS) Tj T*
+(SECTION 11320) Tj T*
+(TRANSFER PUMPS) Tj T*
+(PART 1 GENERAL) Tj T*
+(1.01 SCOPE) Tj T*
+(A. This section covers the furnishing of horizontal transfer pumps.) Tj T*
+(Number of Units:) Tj T*
+(Four) Tj T*
+(Tags:) Tj T*
+(PMP-2101) Tj T*
+(PMP-2102) Tj T*
+(PMP-2103) Tj T*
+(PMP-2105) Tj T*
+(Location:) Tj T*
+(Transfer Pump Gallery) Tj T*
+() Tj T*
+(11320-1) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 466 >>
+stream
+BT /F1 10 Tf 12 TL
+54 738 Td
+(EXAMPLE CREEK WRF PHASE 2) Tj T*
+(TRANSFER PUMPS) Tj T*
+(1.05 SPARE PARTS) Tj T*
+(A. Furnish one mechanical seal and one set of bearings per pump.) Tj T*
+(1.08 WARRANTY) Tj T*
+(A. Provide a 2-year warranty from the date of substantial completion.) Tj T*
+(2.06 SOURCE QUALITY CONTROL) Tj T*
+(A. Each pump shall receive a certified factory performance test.) Tj T*
+(B. Submit O&M manuals before startup.) Tj T*
+() Tj T*
+(11320-2) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 486 >>
+stream
+BT /F1 10 Tf 12 TL
+54 738 Td
+(EXAMPLE CREEK WRF PHASE 2) Tj T*
+(SUBMERSIBLE LIFT PUMPS) Tj T*
+(SECTION 11330) Tj T*
+(SUBMERSIBLE LIFT PUMPS) Tj T*
+(1.01 SCOPE) Tj T*
+(A. This section covers the furnishing of submersible lift pumps.) Tj T*
+(Number of units:) Tj T*
+(Two) Tj T*
+(Equipment tag numbers.) Tj T*
+(LSP-2502) Tj T*
+(LSP-2503) Tj T*
+(Equipment location.) Tj T*
+(Lift Stations 1 and 3) Tj T*
+(1.08 WARRANTY) Tj T*
+(A. Provide a 1-year warranty.) Tj T*
+() Tj T*
+(11330-1) Tj T*
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 639 >>
+stream
+BT /F1 10 Tf 12 TL
+54 738 Td
+(EXAMPLE CREEK WRF PHASE 2) Tj T*
+(FLOATING MIXERS) Tj T*
+(SECTION 11555) Tj T*
+(FLOATING MIXERS) Tj T*
+(1.01 SCOPE) Tj T*
+(A. This section covers the furnishing of floating mixers.) Tj T*
+(Number of units.) Tj T*
+(4) Tj T*
+(Equipment tag numbers.) Tj T*
+(MX-3101B) Tj T*
+(MX-3102B) Tj T*
+(MX-3103B) Tj T*
+(MX-3104B) Tj T*
+(2.04 ACCEPTABLE MANUFACTURERS) Tj T*
+(A. The mixers MX-3101A through MX-3104A were furnished and installed) Tj T*
+(under the Early Works contract.) Tj T*
+(B. The Preferred Manufacturer shall be the manufacturer selected under the Early Works contract.) Tj T*
+() Tj T*
+(11555-1) Tj T*
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 371 >>
+stream
+BT /F1 10 Tf 12 TL
+54 738 Td
+(EXAMPLE CREEK WRF PHASE 2) Tj T*
+(AERATION BLOWERS) Tj T*
+(SECTION 11380) Tj T*
+(AERATION BLOWERS) Tj T*
+(Number of units:) Tj T*
+(Three) Tj T*
+(Tags:) Tj T*
+(BLW-3401) Tj T*
+(BLW-3402) Tj T*
+(BLW-3403) Tj T*
+(2.10 SHOP TESTING) Tj T*
+(A. Each blower shall be factory tested at the manufacturer's facility.) Tj T*
+() Tj T*
+(11380-1) Tj T*
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 541 >>
+stream
+BT /F1 10 Tf 12 TL
+54 738 Td
+(EXAMPLE CREEK WRF PHASE 2) Tj T*
+(I/O LIST) Tj T*
+(SECTION 13600A) Tj T*
+(I/O LIST) Tj T*
+(Existing P&ID Tag) Tj T*
+(-) Tj T*
+(New P&ID Tag) Tj T*
+(PMP2101-RS) Tj T*
+(PMP2101-MF) Tj T*
+(PMP2102-RS) Tj T*
+(PMP2102-MF) Tj T*
+(PMP2103-RS) Tj T*
+(PMP2103-MF) Tj T*
+(PMP2105-RS) Tj T*
+(PMP2105-MF) Tj T*
+(Future P&ID Tag) Tj T*
+(PMP2104-RS) Tj T*
+(PMP2104-MF) Tj T*
+(PMP2106-RS) Tj T*
+(PMP2106-MF) Tj T*
+(Description) Tj T*
+(Transfer pump running status) Tj T*
+(Transfer pump fail) Tj T*
+() Tj T*
+(13600A-1) Tj T*
+ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 14 0 R >>
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000148 00000 n 
+0000000245 00000 n 
+0000000740 00000 n 
+0000000866 00000 n 
+0000001383 00000 n 
+0000001509 00000 n 
+0000002046 00000 n 
+0000002172 00000 n 
+0000002863 00000 n 
+0000002991 00000 n 
+0000003414 00000 n 
+0000003542 00000 n 
+0000004135 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R >>
+startxref
+4263
+%%EOF

@@ -1,0 +1,17 @@
+Hesiod skills, plugins and MCP servers for construction
+Copyright 2026 Hesiod Holdings LLC
+
+This product includes software developed by Hesiod Holdings LLC (https://hesiodholdings.com).
+
+The scripts in skills/schedule-check, skills/pay-app-check, skills/bid-tab-check, skills/submittal-check and
+skills/permit-lookup are single-file builds of Hesiod source code; the schedule engine is Almanac, Hesiod's
+open-source schedule library (Apache-2.0). Format facts were learned from public documentation.
+
+Third-party code: scripts/pay-app-check.mjs and scripts/bid-tab-check.mjs include fflate
+(https://github.com/101arrowz/fflate), MIT License, used to read XLSX files. Its licence text is in
+THIRD-PARTY-LICENSES.txt in those skill folders.
+
+The permit catalog bundled in skills/permit-lookup is the EntitleHQ permitting catalog, compiled by Hesiod from
+public agency sources. It is a research aid, not a permit determination.
+
+skills/bid-set-equipment-check is Python written by Hesiod (standard library only). Its sample bid set is invented.

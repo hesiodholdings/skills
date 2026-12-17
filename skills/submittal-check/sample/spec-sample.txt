@@ -1,0 +1,26 @@
+SECTION 40 05 23 - GATE VALVES (INVENTED SAMPLE SPECIFICATION)
+
+PART 1 - GENERAL
+
+1.01 A. This section covers resilient-seated gate valves 4 inches through 12 inches for buried water service.
+
+1.03 A. Submit manufacturer's product data showing materials, pressure rating and coatings.
+
+PART 2 - PRODUCTS
+
+2.01 A. Valves shall conform to AWWA C509 or AWWA C515.
+
+2.01 B. Rated working pressure shall be not less than 250 psi.
+
+2.01 C. Body and bonnet shall be ductile iron.
+
+2.01 D. Interior and exterior surfaces shall have fusion-bonded epoxy coating conforming to AWWA C550.
+2.01 E. Stem shall be bronze or stainless steel, non-rising, with a 2-inch square operating nut.
+
+2.01 F. Valves shall be certified to NSF/ANSI 61 and NSF/ANSI 372.
+
+2.01 G. Manufacturer shall warrant the valve against defects in materials and workmanship for not less than 10 years.
+
+PART 3 - EXECUTION
+
+3.01 A. Install valves plumb with valve boxes centered over the operating nut.

@@ -1,0 +1,11 @@
+REQUEST FOR INFORMATION No. RFI-005
+Project: Sample Creek Lift Station Rehabilitation (invented)
+Date submitted: 2027-05-10
+From: Contractor
+To: Engineer
+
+Question: Specification Section 33 05 05 paragraph 2.02 B calls for hot-dip galvanized steel pipe supports in the wet well. Please confirm galvanized supports are acceptable for the discharge piping.
+
+RESPONSE
+Date of response: 2027-05-12
+Response: Due to the corrosive atmosphere in the wet well, provide Type 316 stainless steel pipe supports, anchors and hardware in lieu of galvanized steel. This is a clarification of the design intent.

@@ -1,0 +1,5 @@
+Resource,Type,Rate per hour,Source
+Foreman,labor,108.00,"2027 accepted rate schedule, burdened"
+Pipefitter,labor,94.00,"2027 accepted rate schedule, burdened"
+Laborer,labor,82.00,"2027 accepted rate schedule, burdened"
+Mini excavator,equipment,65.00,"2027 accepted rate schedule"

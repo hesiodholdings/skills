@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.hesiodholdings/entitlehq-permitting",
+  "title": "EntitleHQ Permitting by Hesiod",
+  "description": "US permits a civil or infrastructure project triggers, and each state's environmental programs.",
+  "version": "0.1.0",
+  "websiteUrl": "https://hesiodholdings.com",
+  "repository": {
+    "url": "https://github.com/hesiodholdings/entitlehq-permitting-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "entitlehq-permitting-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

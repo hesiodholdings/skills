@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.hesiodholdings/checks",
+  "title": "Hesiod Checks",
+  "description": "Construction checks: P6/MS Project schedules, submittals, pay apps, bid tabs and US permits.",
+  "version": "1.1.0",
+  "websiteUrl": "https://hesiodholdings.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://hesiod-checks-api.vercel.app/mcp",
+      "headers": [
+        {
+          "name": "x-api-key",
+          "description": "Hesiod Checks API key. Free trial key: POST https://hesiod-checks-api.vercel.app/v1/keys/trial",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

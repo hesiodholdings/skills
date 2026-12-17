@@ -1,0 +1,31 @@
+{
+ "project": "Example Creek WRF Phase 2 (invented sample)",
+ "findings": [
+  {"id": "M1", "tab": "Mismatches", "unit": "Transfer pumps PMP-2101 to PMP-2106",
+   "title": "Spec lists 4 transfer pumps; the I/O list and the gallery plan carry 6 positions, 2 marked future.",
+   "counts": {"spec": 4, "I/O list": 6, "future": 2}, "moves_number": true,
+   "cost_item": "Rough-in at 2 future pump positions (I/O, conduit, pads)",
+   "cites": [{"doc": "Specifications", "page": 1, "quote": "Number of Units: Four"},
+             {"doc": "Specifications", "page": 6, "quote": "Future P&ID Tag PMP2104-RS PMP2104-MF PMP2106-RS PMP2106-MF"},
+             {"doc": "Drawings", "page": 1, "quote": "PMP-2106 (FUTURE)"}]},
+  {"id": "E1", "tab": "Existing-structure items", "unit": "Lift pump LSP-2502",
+   "title": "A new lift pump goes into existing Lift Station 1, with a core through the existing wet well wall.",
+   "moves_number": true, "cost_item": "Work in an existing wet well: coring, tie-in to the existing header, bypass",
+   "cites": [{"doc": "Specifications", "page": 3, "quote": "Lift Stations 1 and 3"},
+             {"doc": "Drawings", "page": 2, "quote": "LIFT STATION 1 (EXISTING)"},
+             {"doc": "Drawings", "page": 2, "quote": "INSTALL LIFT PUMP LSP-2502 AT LIFT STATION 1"}]},
+  {"id": "A1", "tab": "Addenda adds", "unit": "Aeration blowers BLW-3401 to BLW-3403",
+   "title": "Addendum 1 adds an $8,000 allowance for witnessed blower factory testing.",
+   "moves_number": true, "cost_item": "$8,000.00 allowance",
+   "cites": [{"doc": "Addendum_1", "page": 1, "quote": "Contractor to provide an allowance of $8,000.00 for witnessed factory testing by the Owner's representatives."}]},
+  {"id": "P1", "tab": "Package split", "unit": "Floating mixers MX-3101A to MX-3104B",
+   "title": "Four A mixers came under the Early Works contract; this contract has the four B mixers, same manufacturer.",
+   "counts": {"this contract": 4, "early works": 4}, "moves_number": true,
+   "cost_item": "Furnish 4 mixers only; match the Early Works manufacturer",
+   "cites": [{"doc": "Specifications", "page": 4, "quote": "Number of units. 4"},
+             {"doc": "Specifications", "page": 4, "quote": "were furnished and installed under the Early Works contract."}]},
+  {"id": "X1", "tab": "Submittals", "unit": "Transfer pumps",
+   "title": "Planted bad cite: the quote is real but the page is wrong, so it must land on Unverified.",
+   "cites": [{"doc": "Specifications", "page": 1, "quote": "Each pump shall receive a certified factory performance test."}]}
+ ]
+}

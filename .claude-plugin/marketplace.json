@@ -1,0 +1,53 @@
+{
+  "name": "hesiod",
+  "owner": {
+    "name": "Hesiod Holdings",
+    "email": "contact@hesiodholdings.com"
+  },
+  "metadata": {
+    "description": "Agent Skills and plugins for construction work, by Hesiod (hesiodholdings.com).",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "construction-skills",
+      "source": "./",
+      "strict": false,
+      "description": "Seven construction skills: change-order recovery, schedule check (P6/MS Project, CPM, DCMA 14), submittal check, pay-app check, bid-tab check, bid-set equipment check and permit lookup (EntitleHQ catalog). Scripts do the exact work; no API key needed.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Hesiod Holdings",
+        "url": "https://hesiodholdings.com"
+      },
+      "homepage": "https://hesiodholdings.com",
+      "license": "Apache-2.0",
+      "keywords": [
+        "construction",
+        "aec",
+        "change-orders",
+        "primavera-p6",
+        "submittals",
+        "pay-application",
+        "bid-tab",
+        "permits",
+        "bid-set"
+      ],
+      "category": "productivity",
+      "skills": [
+        "./skills/change-order-recovery",
+        "./skills/schedule-check",
+        "./skills/submittal-check",
+        "./skills/pay-app-check",
+        "./skills/bid-tab-check",
+        "./skills/permit-lookup",
+        "./skills/bid-set-equipment-check"
+      ]
+    },
+    {
+      "name": "workhorse",
+      "source": "./plugins/workhorse",
+      "description": "Construction project records for Claude: read, cite and draft a Workhorse project's records (OAuth connector).",
+      "category": "productivity"
+    }
+  ]
+}

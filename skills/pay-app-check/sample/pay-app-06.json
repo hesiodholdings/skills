@@ -1,0 +1,157 @@
+{
+ "application_no": 6,
+ "period_to": "2026-09-30",
+ "retainage_pct_work": 10,
+ "retainage_pct_stored": 5,
+ "g702": {
+  "original_contract_sum": 830000.0,
+  "net_change_orders": 24650.0,
+  "contract_sum_to_date": 854650.0,
+  "total_completed_and_stored": 370830.5,
+  "retainage_completed_work": 22367.05,
+  "retainage_stored_materials": 7358.0,
+  "total_retainage": 29725.05,
+  "total_earned_less_retainage": 341105.45,
+  "previous_certificates": 120000.0,
+  "current_payment_due": 221105.45,
+  "balance_to_finish_including_retainage": 513544.55
+ },
+ "lines": [
+  {
+   "item": "1",
+   "description": "Mobilization and bonds",
+   "scheduled_value": 42000.0,
+   "previous": 42000.0,
+   "this_period": 0.0,
+   "stored": 0.0,
+   "total_completed": 42000.0,
+   "percent": 100.0,
+   "balance": 0.0,
+   "retainage": 4200.0
+  },
+  {
+   "item": "2",
+   "description": "Site work and yard piping",
+   "scheduled_value": 186500.0,
+   "previous": 60110.0,
+   "this_period": 38310.5,
+   "stored": 0.0,
+   "total_completed": 98420.5,
+   "percent": 52.77,
+   "balance": 88079.5,
+   "retainage": 9842.05
+  },
+  {
+   "item": "3",
+   "description": "Booster pumps (furnish)",
+   "scheduled_value": 214000.0,
+   "previous": 0.0,
+   "this_period": 0.0,
+   "stored": 128400.0,
+   "total_completed": 128400.0,
+   "percent": 60.0,
+   "balance": 85600.0,
+   "retainage": 6420.0
+  },
+  {
+   "item": "4",
+   "description": "Pump installation",
+   "scheduled_value": 61200.0,
+   "previous": 0.0,
+   "this_period": 0.0,
+   "stored": 0.0,
+   "total_completed": 0.0,
+   "percent": 0.0,
+   "balance": 61200.0,
+   "retainage": 0.0
+  },
+  {
+   "item": "5",
+   "description": "Electrical and controls",
+   "scheduled_value": 143750.0,
+   "previous": 12100.0,
+   "this_period": 19150.0,
+   "stored": 18760.0,
+   "total_completed": 50010.0,
+   "percent": 34.79,
+   "balance": 93740.0,
+   "retainage": 4063.0
+  },
+  {
+   "item": "6",
+   "description": "Building shell",
+   "scheduled_value": 97300.0,
+   "previous": 30000.0,
+   "this_period": 22000.0,
+   "stored": 0.0,
+   "total_completed": 52000.0,
+   "percent": 53.44,
+   "balance": 45300.0,
+   "retainage": 5200.0
+  },
+  {
+   "item": "7",
+   "description": "HVAC and plumbing",
+   "scheduled_value": 38800.0,
+   "previous": 0.0,
+   "this_period": 0.0,
+   "stored": 0.0,
+   "total_completed": 0.0,
+   "percent": 0.0,
+   "balance": 38800.0,
+   "retainage": 0.0
+  },
+  {
+   "item": "8",
+   "description": "Startup and testing",
+   "scheduled_value": 18500.0,
+   "previous": 0.0,
+   "this_period": 0.0,
+   "stored": 0.0,
+   "total_completed": 0.0,
+   "percent": 0.0,
+   "balance": 18500.0,
+   "retainage": 0.0
+  },
+  {
+   "item": "9",
+   "description": "Paving and restoration",
+   "scheduled_value": 27950.0,
+   "previous": 0.0,
+   "this_period": 0.0,
+   "stored": 0.0,
+   "total_completed": 0.0,
+   "percent": 0.0,
+   "balance": 27950.0,
+   "retainage": 0.0
+  },
+  {
+   "item": "CO-1",
+   "description": "Change Order 1: added check valve vault",
+   "scheduled_value": 24650.0,
+   "previous": 0.0,
+   "this_period": 0.0,
+   "stored": 0.0,
+   "total_completed": 0.0,
+   "percent": 0.0,
+   "balance": 24650.0,
+   "retainage": 0.0,
+   "change_order": true
+  }
+ ],
+ "g703_totals": {
+  "scheduled_value": 854650.0,
+  "previous": 144210.0,
+  "this_period": 79460.5,
+  "stored": 147160.0,
+  "total_completed": 370830.5,
+  "balance": 483819.5,
+  "retainage": 29725.05
+ },
+ "change_orders": {
+  "previous_additions": 0.0,
+  "previous_deductions": 0.0,
+  "this_period_additions": 24650.0,
+  "this_period_deductions": 0.0
+ }
+}

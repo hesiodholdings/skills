@@ -1,0 +1,26 @@
+{
+  "name": "workhorse",
+  "displayName": "Workhorse",
+  "version": "0.1.0",
+  "description": "Construction project records for Claude: read a Workhorse project's submittals, RFIs, change records, schedule, permits, daily logs, documents and specifications, with every answer cited to the record. Saves RFI, daily log and transmittal drafts where a project admin turns drafts on.",
+  "author": {
+    "name": "Hesiod Holdings",
+    "email": "contact@hesiodholdings.com",
+    "url": "https://hesiodholdings.com"
+  },
+  "homepage": "https://workhorse-v2.vercel.app/agents",
+  "privacyPolicyUrl": "https://hesiodholdings.com/privacy",
+  "license": "Proprietary",
+  "keywords": [
+    "construction",
+    "project-management",
+    "submittals",
+    "rfi",
+    "daily-logs",
+    "edms",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": "./.mcp.json"
+}

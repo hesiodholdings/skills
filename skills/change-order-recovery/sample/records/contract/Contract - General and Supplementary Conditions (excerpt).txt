@@ -1,0 +1,27 @@
+SAMPLE CREEK LIFT STATION REHABILITATION (INVENTED SAMPLE)
+CONTRACT NO. SC-2027-01
+GENERAL CONDITIONS AND SUPPLEMENTARY CONDITIONS (EXCERPT)
+
+ARTICLE 7 - CHANGES IN THE WORK
+
+7.01 A. Owner may order additions, deletions or revisions in the Work by a Change Order, a Work Change Directive or a Field Order issued by the Engineer.
+
+7.02 A. If the Contractor believes that any direction of the Engineer, including a response to a Request for Information, requires work beyond the Contract Documents, the Contractor shall give the Engineer written notice within 7 days after receipt of the direction and before performing the work, except in an emergency.
+
+7.02 B. The Contractor shall submit a Change Proposal with supporting cost data within 21 days after the written notice required by Paragraph 7.02 A.
+
+7.03 A. Changes priced on a time and materials basis shall be valued at the labor and equipment rates in the Contractor's accepted rate schedule, plus a markup of 15 percent on labor and equipment.
+
+7.03 B. Materials shall be valued at invoice cost plus a markup of 10 percent.
+
+7.04 A. A Field Order that states no change in Contract Price does not waive the Contractor's right to submit a Change Proposal if the Contractor gives the notice required by Paragraph 7.02 A.
+
+ARTICLE 8 - DIFFERING SITE CONDITIONS
+
+8.01 A. The Contractor shall notify the Engineer in writing within 3 days after first observing a subsurface condition that differs materially from that shown in the Contract Documents, and before disturbing the condition further.
+
+SECTION 33 05 05 - PIPING (EXCERPT)
+
+2.02 A. Discharge piping inside the wet well shall be ductile iron, flanged, Class 53, with epoxy lining.
+
+2.02 B. Pipe supports inside the wet well shall be hot-dip galvanized steel.

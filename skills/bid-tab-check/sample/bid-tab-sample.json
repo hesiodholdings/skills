@@ -1,0 +1,403 @@
+{
+ "project": "Sample Reservoir Inlet Pipeline (invented)",
+ "items": [
+  {
+   "item": "1",
+   "description": "Mobilization",
+   "unit": "LS",
+   "quantity": 1
+  },
+  {
+   "item": "2",
+   "description": "Clearing and grubbing",
+   "unit": "AC",
+   "quantity": 6.4
+  },
+  {
+   "item": "3",
+   "description": "Rock excavation",
+   "unit": "CY",
+   "quantity": 850
+  },
+  {
+   "item": "4",
+   "description": "24-inch ductile iron pipe",
+   "unit": "LF",
+   "quantity": 4200
+  },
+  {
+   "item": "5",
+   "description": "Pipe bedding",
+   "unit": "CY",
+   "quantity": 1900
+  },
+  {
+   "item": "6",
+   "description": "24-inch butterfly valve",
+   "unit": "EA",
+   "quantity": 6
+  },
+  {
+   "item": "7",
+   "description": "Air release valve assembly",
+   "unit": "EA",
+   "quantity": 9
+  },
+  {
+   "item": "8",
+   "description": "Concrete thrust blocks",
+   "unit": "CY",
+   "quantity": 64
+  },
+  {
+   "item": "9",
+   "description": "Trench paving patch",
+   "unit": "SY",
+   "quantity": 2350
+  },
+  {
+   "item": "10",
+   "description": "Hydroseeding",
+   "unit": "AC",
+   "quantity": 5.1
+  },
+  {
+   "item": "11",
+   "description": "Traffic control",
+   "unit": "LS",
+   "quantity": 1
+  },
+  {
+   "item": "12",
+   "description": "Testing and disinfection",
+   "unit": "LS",
+   "quantity": 1
+  }
+ ],
+ "bidders": [
+  {
+   "name": "Granite Ridge Constructors",
+   "total": 1716225.0,
+   "prices": [
+    {
+     "item": "1",
+     "unit_price": 148000,
+     "extension": 148000.0
+    },
+    {
+     "item": "2",
+     "unit_price": 7200,
+     "extension": 46080.0
+    },
+    {
+     "item": "3",
+     "unit_price": 125,
+     "extension": 106250.0
+    },
+    {
+     "item": "4",
+     "unit_price": 160,
+     "extension": 672000.0
+    },
+    {
+     "item": "5",
+     "unit_price": 13.5,
+     "extension": 25650.0
+    },
+    {
+     "item": "6",
+     "unit_price": 19650,
+     "extension": 117900.0
+    },
+    {
+     "item": "7",
+     "unit_price": 7100,
+     "extension": 63900.0
+    },
+    {
+     "item": "8",
+     "unit_price": 720,
+     "extension": 46080.0
+    },
+    {
+     "item": "9",
+     "unit_price": 165,
+     "extension": 387750.0
+    },
+    {
+     "item": "10",
+     "unit_price": 3650,
+     "extension": 18615.0
+    },
+    {
+     "item": "11",
+     "unit_price": 58000,
+     "extension": 58000.0
+    },
+    {
+     "item": "12",
+     "unit_price": 26000,
+     "extension": 26000.0
+    }
+   ]
+  },
+  {
+   "name": "Basin Pipeline Co.",
+   "total": 10045560.0,
+   "prices": [
+    {
+     "item": "1",
+     "unit_price": 139500,
+     "extension": 139500.0
+    },
+    {
+     "item": "2",
+     "unit_price": 6400,
+     "extension": 40960.0
+    },
+    {
+     "item": "3",
+     "unit_price": 112,
+     "extension": 95200.0
+    },
+    {
+     "item": "4",
+     "unit_price": 219,
+     "extension": 9198000.0
+    },
+    {
+     "item": "5",
+     "unit_price": 48.5,
+     "extension": 92150.0
+    },
+    {
+     "item": "6",
+     "unit_price": 18200,
+     "extension": 109200.0
+    },
+    {
+     "item": "7",
+     "unit_price": 7750,
+     "extension": 69750.0
+    },
+    {
+     "item": "8",
+     "unit_price": 660,
+     "extension": 42240.0
+    },
+    {
+     "item": "9",
+     "unit_price": 61,
+     "extension": 143350.0
+    },
+    {
+     "item": "10",
+     "unit_price": 4100,
+     "extension": 20910.0
+    },
+    {
+     "item": "11",
+     "unit_price": 64500,
+     "extension": 64500.0
+    },
+    {
+     "item": "12",
+     "unit_price": 29800,
+     "extension": 29800.0
+    }
+   ]
+  },
+  {
+   "name": "Three Forks Utility Works",
+   "total": 1721020.0,
+   "prices": [
+    {
+     "item": "1",
+     "unit_price": 151000,
+     "extension": 151000.0
+    },
+    {
+     "item": "2",
+     "unit_price": 7050,
+     "extension": 45120.0
+    },
+    {
+     "item": "3",
+     "unit_price": 131,
+     "extension": 111350.0
+    },
+    {
+     "item": "4",
+     "unit_price": 209.5,
+     "extension": 879900.0
+    },
+    {
+     "item": "5",
+     "unit_price": 45.25,
+     "extension": 85975.0
+    },
+    {
+     "item": "6",
+     "unit_price": 19100,
+     "extension": 114600.0
+    },
+    {
+     "item": "7",
+     "unit_price": 7300,
+     "extension": 65700.0
+    },
+    {
+     "item": "8",
+     "unit_price": 705,
+     "extension": 45120.0
+    },
+    {
+     "item": "9",
+     "unit_price": 57.5,
+     "extension": 135125.0
+    },
+    {
+     "item": "10",
+     "unit_price": 3800,
+     "extension": 19380.0
+    },
+    {
+     "item": "11",
+     "unit_price": 60500,
+     "extension": 60500.0
+    },
+    {
+     "item": "12",
+     "unit_price": 27250,
+     "extension": 27250.0
+    }
+   ]
+  },
+  {
+   "name": "Summit Line Builders",
+   "total": 1654205.0,
+   "prices": [
+    {
+     "item": "1",
+     "unit_price": 156500,
+     "extension": 156500.0
+    },
+    {
+     "item": "2",
+     "unit_price": 7600,
+     "extension": 48640.0
+    },
+    {
+     "item": "3",
+     "unit_price": 121,
+     "extension": 102850.0
+    },
+    {
+     "item": "4",
+     "unit_price": 214,
+     "extension": 898800.0
+    },
+    {
+     "item": "5",
+     "unit_price": 47,
+     "extension": 89300.0
+    },
+    {
+     "item": "6",
+     "unit_price": 20300,
+     "extension": 121800.0
+    },
+    {
+     "item": "7",
+     "unit_price": 7900,
+     "extension": 71100.0
+    },
+    {
+     "item": "8",
+     "unit_price": 735,
+     "extension": 47040.0
+    },
+    {
+     "item": "10",
+     "unit_price": 4250,
+     "extension": 21675.0
+    },
+    {
+     "item": "11",
+     "unit_price": 66000,
+     "extension": 66000.0
+    },
+    {
+     "item": "12",
+     "unit_price": 30500,
+     "extension": 30500.0
+    }
+   ]
+  }
+ ],
+ "engineers_estimate": {
+  "total": 1737470.0,
+  "prices": [
+   {
+    "item": "1",
+    "unit_price": 145000,
+    "extension": 145000.0
+   },
+   {
+    "item": "2",
+    "unit_price": 6800,
+    "extension": 43520.0
+   },
+   {
+    "item": "3",
+    "unit_price": 118,
+    "extension": 100300.0
+   },
+   {
+    "item": "4",
+    "unit_price": 212,
+    "extension": 890400.0
+   },
+   {
+    "item": "5",
+    "unit_price": 46,
+    "extension": 87400.0
+   },
+   {
+    "item": "6",
+    "unit_price": 18900,
+    "extension": 113400.0
+   },
+   {
+    "item": "7",
+    "unit_price": 7400,
+    "extension": 66600.0
+   },
+   {
+    "item": "8",
+    "unit_price": 690,
+    "extension": 44160.0
+   },
+   {
+    "item": "9",
+    "unit_price": 58,
+    "extension": 136300.0
+   },
+   {
+    "item": "10",
+    "unit_price": 3900,
+    "extension": 19890.0
+   },
+   {
+    "item": "11",
+    "unit_price": 62000,
+    "extension": 62000.0
+   },
+   {
+    "item": "12",
+    "unit_price": 28500,
+    "extension": 28500.0
+   }
+  ]
+ }
+}

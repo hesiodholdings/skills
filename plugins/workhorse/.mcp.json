@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "workhorse": {
+      "type": "http",
+      "url": "https://workhorse-v2.vercel.app/api/mcp"
+    }
+  }
+}
