@@ -29,8 +29,9 @@ meridian-convergence checks and GeoJSON. Runs locally, no network, no API key.
 
 ## Try it
 
-`sample/` holds an invented pump station in four versions (correct, wrong foot, wrong rotation sign, no
-georeference) and a control file with one planted blunder.
+`sample/` holds an invented pump station in seven versions (correct, wrong foot, wrong rotation sign, no
+georeference, Eastings/Northings swapped, wrong zone, IFC2x3 psets) and two control files (one and two planted
+blunders).
 
 ```
 python3 scripts/georef.py report sample/example-creek-foot.ifc
@@ -41,8 +42,9 @@ bash sample/selftest.sh
 
 ## How well it works
 
-See `TESTED.md`. Placements match IfcOpenShell to floating-point precision on three models (692 elements);
-the self-test passes on Python 3.8 and 3.12.
+See `TESTED.md`. A seeded volume test (`tests/volume/`) runs the skill on 12,000 generated models with 10,000
+planted faults and 2,000 clean controls; placements match the IfcOpenShell geometry kernel to floating-point
+precision on 113,478 generated placements; the self-test passes on Python 3.8 and 3.12.
 
 ## Licence and support
 

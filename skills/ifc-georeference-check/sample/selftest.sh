@@ -15,6 +15,12 @@ $G check "$W/fixed.ifc" --control "$C" --json "$W/c-fixed.json" > "$W/c-fixed.tx
 $G fit "$HERE/example-creek-local.ifc" --control "$C" --crs EPSG:2228 --map-unit ftUS --write "$W/geo.ifc" --json "$W/f-local.json" > "$W/f-local.txt"
 $G check "$W/geo.ifc" --control "$C" --json "$W/c-geo.json" > "$W/c-geo.txt"
 $G points "$HERE/example-creek.ifc" --csv "$W/points.csv" > /dev/null
+$G check "$HERE/example-creek.ifc" --control "$HERE/control-2.csv" --json "$W/c-two.json" > "$W/c-two.txt"
+$G check "$HERE/example-creek-swap.ifc" --control "$C" --json "$W/c-swap.json" > "$W/c-swap.txt"
+$G check "$HERE/example-creek-zone.ifc" --control "$C" --json "$W/c-zone.json" > "$W/c-zone.txt"
+$G check "$HERE/example-creek-2x3.ifc" --control "$C" --json "$W/c-2x3.json" > "$W/c-2x3.txt"
+$G fit "$HERE/example-creek-2x3.ifc" --control "$C" --write "$W/fixed-2x3.ifc" --json "$W/f-2x3.json" > "$W/f-2x3.txt"
+$G check "$W/fixed-2x3.ifc" --control "$C" --json "$W/c-fixed-2x3.json" > "$W/c-fixed-2x3.txt"
 python3 - "$W" <<'PY'
 import json, sys, os, csv
 W = sys.argv[1]
@@ -40,6 +46,19 @@ need(errs(J('c-geo.json')) == [], "georeference added to the local model passes 
 rows = list(csv.DictReader(open(os.path.join(W, 'points.csv'))))
 p = [r for r in rows if r['tag'] == 'P-101']
 need(len(rows) == 6 and p and abs(float(p[0]['e']) - 6512373.973) < 0.01, "points: 6 placements, P-101 at its surveyed easting")
+ct = J('c-two.json')
+need(errs(ct) == [] and has(ct, 'Point CP-3 does not fit', 'warn') and has(ct, 'Point CP-1 does not fit', 'warn'),
+     "two planted blunders (CP-3, CP-1) both isolated, no errors")
+need(has(J('c-swap.json'), 'Eastings and Northings are swapped', 'error'), "swap model: exchanged Eastings/Northings named")
+cz = J('c-zone.json')
+if has(cz, 'pyproj not installed'):
+    print("SKIP zone model: wrong zone named (needs pyproj)")
+else:
+    need(has(cz, 'names the wrong zone', 'error') and has(cz, 'EPSG:2228', 'error'), "zone model: wrong zone named, EPSG:2228 found from the site latitude/longitude")
+c3 = J('c-2x3.json')
+need(has(c3, 'matches the unit change', 'ok') and has(c3, 'XAxisOrdinate has the wrong sign', 'error'),
+     "IFC2x3 psets: MapUnit 'ftUS' read, Scale checked, sign of XAxisOrdinate diagnosed")
+need(errs(J('c-fixed-2x3.json')) == [], "IFC2x3 fit --write updates ePSet_MapConversion; the fixed copy passes check")
 print("SELFTEST", "PASSED" if ok else "FAILED", "->", W)
 sys.exit(0 if ok else 1)
 PY

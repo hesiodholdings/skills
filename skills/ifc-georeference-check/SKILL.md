@@ -44,9 +44,12 @@ python3 SKILL_DIR/scripts/georef.py check MODEL.ifc --control CONTROL.csv --tol 
 ```
 
 `--tol` is the horizontal tolerance in map units (0.10 ft is survey-grade; use what the project specifies). The
-output lists residuals per point (surveyed minus model), RMS, any point that does not fit the others (a likely
-blunder, tested by leaving each point out), and a diagnosis of a systematic misfit: constant shift, the 2 ppm
-foot-definition shift, rotation difference (with sign error and right-angle hints), scale difference. Read
+output lists residuals per point (surveyed minus model), RMS, any points that do not fit the others (likely
+blunders, found by leaving points out while a majority still agree; a single point more than twice the tolerance off
+is screened even when the RMS passes), and a diagnosis of a systematic misfit: Eastings/Northings swapped, the 2 ppm
+foot-definition shift, constant shift, rotation difference (with sign error and right-angle hints), scale
+difference. With pyproj and an IfcSite latitude/longitude, a wrong zone is named: the EPSG code in which the site
+lands on the stored Eastings/Northings. Read
 `references/method.md` for what each cause looks like and where it is usually fixed.
 
 ## 3. Fit, and write a corrected file (only when asked)
@@ -59,8 +62,10 @@ python3 SKILL_DIR/scripts/georef.py fit LOCAL.ifc --control CONTROL.csv --crs EP
 Fits the map conversion to the control by least squares (rotation and translation, scale held at the unit change)
 and leaves out a point that does not fit the others. `--free-scale` estimates the scale too: use it only when the
 control is in ground (surface) coordinates and the user wants the combined factor in the model, and say that IFC4
-defines Scale as the unit change only. Writing edits only the map conversion (or adds IfcProjectedCRS,
-IfcMapConversion and the map unit to an IFC4 model without one); the original file is never changed. Re-run `check`
+defines Scale as the unit change only. Writing edits only the map conversion (IfcMapConversion, or the IFC2x3
+ePSet_MapConversion / ePSet_ProjectedCRS values), or adds one to a model without it (IfcProjectedCRS,
+IfcMapConversion and the map unit for IFC4; the two psets on the site for IFC2x3); the original file is never
+changed. Re-run `check`
 on the written file and report its result. Use 3 or more points; 4 or more to catch a blunder.
 
 ## 4. Points: model to map

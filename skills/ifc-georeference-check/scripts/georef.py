@@ -82,12 +82,14 @@ def epsg_of(*texts):
 
 
 def unit_from_crs_name(name):
+    """Map unit from a CRS name or a unit label ('EPSG:2228 ... (ftUS)', 'US survey foot', 'FOOT', 'ft', 'METRE')."""
     s = (name or '').lower()
-    if 'ftus' in s or 'us survey' in s or 'us foot' in s:
+    t = re.sub(r'[^a-z]', '', s)
+    if 'ftus' in t or 'ussurvey' in t or 'usfoot' in t or 'usfeet' in t or 'surveyfoot' in t or 'surveyfeet' in t:
         return US_FT, 'US survey foot (from CRS name)'
-    if '(ft)' in s or 'international foot' in s or 'feet' in s:
+    if '(ft)' in s or 'international foot' in s or re.search(r'(^|[^a-z])(ft|foot|feet|ftintl)([^a-z]|$)', s):
         return INT_FT, 'international foot (from CRS name)'
-    if 'metre' in s or 'meter' in s or '(m)' in s or 'utm' in s:
+    if 'metre' in s or 'meter' in s or '(m)' in s or 'utm' in s or s.strip() == 'm':
         return 1.0, 'metre (from CRS name)'
     return None, None
 
@@ -174,15 +176,19 @@ def products(f):
     return out
 
 
-def psets_named(f, names):
-    """IFC2x3 georeference psets (ePSet_MapConversion / ePSet_ProjectedCRS): name -> {prop: value}."""
+def psets_named(f, names, ids=None):
+    """IFC2x3 georeference psets (ePSet_MapConversion / ePSet_ProjectedCRS): name -> {prop: value}. With ids={},
+    also fills ids[name] = (pset id, {prop: IfcPropertySingleValue id}) for write-back."""
     out = {}
     want = {n.lower() for n in names}
     for pid in f.ids('IFCPROPERTYSET'):
         a = f.args(pid)
         if (a[2] or '').lower() not in want:
             continue
-        props = {}
+        name = next(n for n in names if n.lower() == a[2].lower())
+        if name in out:
+            continue
+        props, pids = {}, {}
         for r in a[4]:
             sid = f.deref(r)
             if sid is None or f.type(sid) != 'IFCPROPERTYSINGLEVALUE':
@@ -192,7 +198,10 @@ def psets_named(f, names):
             if isinstance(v, tuple) and v[0] == 'typed':
                 v = v[2][0] if v[2] else None
             props[pa[0]] = v
-        out[a[2]] = props
+            pids[pa[0]] = sid
+        out[name] = props
+        if ids is not None:
+            ids[name] = (pid, pids)
     return out
 
 
@@ -238,9 +247,11 @@ def read_georef(f):
             g['map_unit_m'], g['map_unit'] = unit_metres(f, mu)
             g['map_unit_stated'] = mu is not None
     else:
-        ps = psets_named(f, ['ePSet_MapConversion', 'ePSet_ProjectedCRS'])
+        pset_ids = {}
+        ps = psets_named(f, ['ePSet_MapConversion', 'ePSet_ProjectedCRS'], pset_ids)
         mc = ps.get('ePSet_MapConversion')
         if mc:
+            g['pset_ids'] = pset_ids
             g.update(source='ePSet_MapConversion (IFC2x3)', eastings=float(mc.get('Eastings') or 0),
                      northings=float(mc.get('Northings') or 0), height=float(mc.get('OrthogonalHeight') or 0),
                      xa=float(mc.get('XAxisAbscissa') if mc.get('XAxisAbscissa') is not None else 1.0),
@@ -405,14 +416,31 @@ def pyproj_checks(g, out):
         out.append(('warn' if abs(k - 1) > 1e-5 else 'error',
                     'MapUnit (%s) differs from the unit EPSG:%d is defined in (%s, %.10g m).' % (
                         g.get('map_unit'), g['epsg'], crs.axis_info[0].unit_name, cu)))
-    if au and not (au.west - 0.05 <= lon <= au.east + 0.05 and au.south - 0.05 <= lat <= au.north + 0.05):
+    def inside(lo, la):
+        return not au or (au.west - 0.05 <= lo <= au.east + 0.05 and au.south - 0.05 <= la <= au.north + 0.05)
+    if not inside(lon, lat):
         out.append(('error', 'The model origin is outside the area of use of EPSG:%d (%s). Wrong zone, wrong unit or '
                              'swapped Eastings/Northings.' % (g['epsg'], au.name)))
+    d = None
     if g.get('site_lat') is not None:
         d = haversine(lat, lon, g['site_lat'], g['site_lon'])
         g['site_offset_m'] = d
         lvl = 'ok' if d < 50 else ('warn' if d < 1000 else 'error')
         out.append((lvl, 'IfcSite latitude/longitude is %.0f m from the map-conversion origin.' % d))
+    if not inside(lon, lat) or (d is not None and d >= 1000):
+        lon2, lat2 = tr.transform(g['northings'] * k, g['eastings'] * k)
+        if d is not None:
+            d2 = haversine(lat2, lon2, g['site_lat'], g['site_lon'])
+            if d2 < 50:
+                out.append(('error', 'Eastings and Northings are swapped in the map conversion: exchanged, the origin '
+                                     'lands %.0f m from the IfcSite latitude/longitude.' % d2))
+                return
+        elif inside(lon2, lat2):
+            out.append(('warn', 'With Eastings and Northings exchanged the origin falls inside the area of use: they '
+                                'look swapped. Confirm against the survey control.'))
+            return
+    if d is not None and d >= 1000:
+        zone_from_site(g, crs, cu, pyproj, out)
     try:
         fac = pyproj.Proj(crs).get_factors(lon, lat)
         conv = fac.meridian_convergence
@@ -424,6 +452,47 @@ def pyproj_checks(g, out):
             out.append((lvl, 'TrueNorth vs grid rotation + meridian convergence (%.4f deg): off by %.4f deg.' % (conv, diff)))
     except Exception:
         pass
+
+
+def zone_from_site(g, crs, cu, pyproj, out):
+    """The site latitude/longitude does not land on the stored Eastings/Northings in the stated CRS. Look for the
+    projected CRS (EPSG) in which it does: that names the zone the coordinates were really computed in."""
+    try:
+        from pyproj.aoi import AreaOfInterest
+        from pyproj.database import query_crs_info
+        from pyproj.enums import PJType
+        la, lo = g['site_lat'], g['site_lon']
+        infos = query_crs_info(auth_name='EPSG', pj_types=PJType.PROJECTED_CRS,
+                               area_of_interest=AreaOfInterest(lo, la, lo, la))
+    except Exception:
+        return
+    mu = g.get('map_unit_m') or cu
+    datum = crs.geodetic_crs.name if crs.geodetic_crs else None
+    hits = []
+    for info in infos:
+        code = int(info.code)
+        if code == g['epsg']:
+            continue
+        try:
+            c = pyproj.CRS.from_epsg(code)
+            cu2 = c.axis_info[0].unit_conversion_factor
+            e, n = pyproj.Transformer.from_crs(4326, c, always_xy=True).transform(lo, la)
+        except Exception:
+            continue
+        dist = math.hypot(e * cu2 - g['eastings'] * mu, n * cu2 - g['northings'] * mu)
+        if dist < 50:
+            same_unit = abs(cu2 - mu) < 1e-12
+            same_datum = datum is not None and c.geodetic_crs is not None and c.geodetic_crs.name == datum
+            hits.append((not same_unit, not same_datum, dist, code, c.name))
+    if not hits:
+        return
+    hits.sort()
+    best = hits[0]
+    also = [h for h in hits[1:] if h[:2] == best[:2]]
+    out.append(('error', 'The IfcSite latitude/longitude lands on the stored Eastings/Northings (within %.1f m) in '
+                         'EPSG:%d (%s), not in the stated EPSG:%d: the CRS names the wrong zone. Set the CRS Name to '
+                         'EPSG:%d%s.' % (best[2], best[3], best[4], g['epsg'], best[3],
+                                         (' (also consistent: %s)' % ', '.join('EPSG:%d' % h[3] for h in also[:4])) if also else '')))
 
 
 def haversine(la1, lo1, la2, lo2):
@@ -530,30 +599,50 @@ def _rms(fp, pts):
     return math.sqrt(sum(_fit_res(fp, p) ** 2 for p in pts) / len(pts))
 
 
+def _needs_screen(fp, pts, tol):
+    """A fit misses when its RMS is over tolerance or any single point is more than twice the tolerance off."""
+    return _rms(fp, pts) > tol or max(_fit_res(fp, p) for p in pts) > 2 * tol
+
+
 def robust_fit(pts, tol, fixed_scale=None, fixed_rot=None):
-    """Fit a similarity; while 4+ points remain and the fit misses the tolerance, test each point against a fit of
-    the others (leave one out). Drop the worst only when the others then fit within tolerance and it sits well
-    clear of them. Returns (fit, kept points, [(id, distance from the fit of the others)])."""
+    """Fit a similarity. If it misses (RMS over tolerance, or one point over twice the tolerance) and 4+ points
+    remain, leave points out one at a time, each time the one whose removal lets the others fit best, keeping a
+    majority and at least 3. The drops are kept only if the rest then fit within tolerance and every left-out point
+    sits well clear of that fit; otherwise nothing is dropped. Returns (fit, kept points, [(id, distance from the
+    fit of the kept points)])."""
     use = [p for p in pts if 'error' not in p]
-    dropped = []
-    while True:
-        fp = fit_similarity(use, fixed_scale, fixed_rot)
-        if fp is None or len(use) < 4 or _rms(fp, use) <= tol:
-            return fp, use, dropped
+    fp = fit_similarity(use, fixed_scale, fixed_rot)
+    if fp is None or len(use) < 4 or not _needs_screen(fp, use, tol):
+        return fp, use, []
+    cur, drops, fit = list(use), [], fp
+    keep_min = max(3, len(use) // 2 + 1)
+    while _needs_screen(fit, cur, tol) and len(cur) > keep_min:
         best = None
-        for p in use:
-            rest = [q for q in use if q is not p]
+        for p in cur:
+            rest = [q for q in cur if q is not p]
             f2 = fit_similarity(rest, fixed_scale, fixed_rot)
             if f2 is None:
                 continue
-            d, r = _fit_res(f2, p), _rms(f2, rest)
-            if best is None or d > best[0]:
-                best = (d, r, p)
-        if best and best[0] > tol and best[1] <= tol and best[0] > 3 * max(best[1], 1e-9):
-            dropped.append((best[2]['id'], best[0]))
-            use = [q for q in use if q is not best[2]]
-            continue
-        return fp, use, dropped
+            r = _rms(f2, rest)
+            if best is None or r < best[0]:
+                best = (r, p, f2)
+        if best is None:
+            break
+        drops.append(best[1])
+        cur = [q for q in cur if q is not best[1]]
+        fit = best[2]
+    if drops:
+        fit = fit_similarity(cur, fixed_scale, fixed_rot)
+        r = _rms(fit, cur)
+        if not _needs_screen(fit, cur, tol) and all(_fit_res(fit, p) > max(tol, 3 * r) for p in drops):
+            return fit, cur, [(p['id'], _fit_res(fit, p)) for p in drops]
+    return fp, use, []
+
+
+def _shift_explains(good, pe, pn, tol):
+    """RMS of the residuals once a constant shift (pe, pn) is taken out, and whether that is within tolerance."""
+    r = math.sqrt(sum((p['dE'] - pe) ** 2 + (p['dN'] - pn) ** 2 for p in good) / len(good))
+    return r, r <= tol
 
 
 def diagnose(g, good, rms, tol):
@@ -567,13 +656,22 @@ def diagnose(g, good, rms, tol):
     spread = math.sqrt(sum((p['dE'] - mdE) ** 2 + (p['dN'] - mdN) ** 2 for p in good) / n)
     me = sum(p['e'] for p in good) / n
     mn = sum(p['n'] for p in good) / n
+    # Eastings and Northings exchanged: the misfit is the shift (N - E, E - N) and nothing else
+    pe, pn = g['northings'] - g['eastings'], g['eastings'] - g['northings']
+    r, fits = _shift_explains(good, pe, pn, tol)
+    if math.hypot(pe, pn) > tol and fits:
+        out.append(('error', 'Eastings and Northings are swapped in the map conversion: with them exchanged '
+                             '(Eastings %.3f, Northings %.3f) the control fits at RMS %.3f.' % (
+                                 g['northings'], g['eastings'], r)))
+        return out
     for k, label in ((FOOT_RATIO - 1, 'the stored origin is in US survey feet but the CRS is in international feet'),
                      (1 / FOOT_RATIO - 1, 'the stored origin is in international feet but the CRS is in US survey feet')):
-        pe, pn = me * k, mn * k
-        if math.hypot(pe, pn) > tol and math.hypot(mdE - pe, mdN - pn) < 0.15 * math.hypot(pe, pn) + tol:
+        pe, pn = g['eastings'] * k, g['northings'] * k
+        r, fits = _shift_explains(good, pe, pn, tol)
+        if math.hypot(pe, pn) > tol and fits:
             out.append(('error', 'The misfit is a shift of %.3f, %.3f that matches the coordinates scaled by 2 ppm: '
-                                 'the false origin (Eastings/Northings) was converted with the wrong foot: %s.'
-                                 % (mdE, mdN, label)))
+                                 'the false origin (Eastings/Northings) was converted with the wrong foot: %s. '
+                                 'With that corrected the control fits at RMS %.3f.' % (mdE, mdN, label, r)))
             return out
     if spread < 0.25 * math.hypot(mdE, mdN):
         out.append(('error', 'The misfit is a near-constant shift (mean dE %.3f, dN %.3f; spread %.3f): the '
@@ -584,11 +682,14 @@ def diagnose(g, good, rms, tol):
         if fp:
             dr = (fp['rotation_deg'] - rotation_deg(g) + 180) % 360 - 180
             if abs(math.radians(dr)) * ext > tol:
+                # how well the control pins the angle: residual RMS over the spread of the points
+                r2 = math.sqrt(sum((p['e'] - me) ** 2 + (p['n'] - mn) ** 2 for p in good)) or 1.0
+                atol = min(1.0, max(0.05, 5 * math.degrees(_rms(fp, good) / r2)))
                 hint = ''
-                if abs(fp['rotation_deg'] + rotation_deg(g)) < 0.05 and abs(rotation_deg(g)) > 0.05:
+                if abs((fp['rotation_deg'] + rotation_deg(g) + 180) % 360 - 180) < atol and abs(rotation_deg(g)) > atol:
                     hint = ' The fitted angle is the negative of the stored one: XAxisOrdinate has the wrong sign ' \
                            '(rotation taken clockwise instead of counter-clockwise).'
-                elif abs(abs(dr) - 90) < 0.05 or abs(abs(dr) - 180) < 0.05:
+                elif abs(abs(dr) - 90) < atol or abs(abs(dr) - 180) < atol:
                     hint = ' A right-angle error: axes swapped or the abscissa/ordinate pair entered in the wrong order.'
                 out.append(('error', 'The control points fit a rotation of %.4f deg; the model stores %.4f deg '
                                      '(difference %.4f deg).%s' % (fp['rotation_deg'], rotation_deg(g), dr, hint)))
@@ -600,37 +701,127 @@ def diagnose(g, good, rms, tol):
 
 
 # ---------------------------------------------------------------- write
+def _stmt_span(raw, eid):
+    """(start, end) of the statement '#eid=...;' in the file text, end just past the ';' (quotes respected)."""
+    m = re.compile(r'#%d(?!\d)\s*=\s*[A-Za-z]' % eid).search(raw)
+    if not m:
+        sys.exit('could not locate #%d in the file text' % eid)
+    i, n, q = m.end(), len(raw), False
+    while i < n:
+        c = raw[i]
+        if q:
+            if c == "'":
+                if i + 1 < n and raw[i + 1] == "'":
+                    i += 2
+                    continue
+                q = False
+        elif c == "'":
+            q = True
+        elif c == ';':
+            return m.start(), i + 1
+        i += 1
+    sys.exit('unterminated statement #%d' % eid)
+
+
+def _replace(raw, eid, text):
+    s, e = _stmt_span(raw, eid)
+    return raw[:s] + '#%d=%s;' % (eid, text) + raw[e:]
+
+
+def _append(raw, lines):
+    k = raw.rfind('ENDSEC', 0, raw.rfind('END-ISO'))
+    return raw[:k] + lines + raw[k:]
+
+
+def _new_guid():
+    chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'
+    b = os.urandom(22)
+    return chars[b[0] % 4] + ''.join(chars[c % 64] for c in b[1:])
+
+
+MAPCONV_PROPS = [('Eastings', 'IFCLENGTHMEASURE', 'e'), ('Northings', 'IFCLENGTHMEASURE', 'n'),
+                 ('OrthogonalHeight', 'IFCLENGTHMEASURE', 'h'), ('XAxisAbscissa', 'IFCREAL', 'a'),
+                 ('XAxisOrdinate', 'IFCREAL', 'b'), ('Scale', 'IFCREAL', 's')]
+UNIT_LABEL = {'m': 'METRE', 'ftUS': 'US survey foot', 'ft': 'FOOT'}
+
+
+def _write_psets(f, g, raw, vals, crs_name, map_unit):
+    """IFC2x3: update ePSet_MapConversion / ePSet_ProjectedCRS in place, or add them (on IfcSite) if absent."""
+    def psv(name, typ, v):
+        val = '%s(%s)' % (typ, fmt(v) if isinstance(v, str) else fmt(float(v)))
+        return "IFCPROPERTYSINGLEVALUE(%s,$,%s,$)" % (fmt(name), val)
+    nid = [f.max_id + 1]
+    extra = []
+
+    def new(text):
+        extra.append('#%d=%s;\n' % (nid[0], text))
+        nid[0] += 1
+        return nid[0] - 1
+
+    def set_props(pset_name, items, ids):
+        nonlocal raw
+        pid, props = ids.get(pset_name, (None, {}))
+        added = []
+        for name, typ, v in items:
+            if name in props:
+                old = f.args(props[name])[2]
+                t = old[1] if isinstance(old, tuple) and old[0] == 'typed' else typ
+                raw = _replace(raw, props[name], psv(name, t, v))
+            else:
+                added.append(new(psv(name, typ, v)))
+        if pid is not None and added:
+            pa = list(f.args(pid))
+            pa[4] = list(pa[4]) + [('ref', i) for i in added]
+            raw = _replace(raw, pid, 'IFCPROPERTYSET(%s)' % ','.join(fmt(x) for x in pa))
+        return pid, added
+
+    ids = g.get('pset_ids') or {}
+    mc_items = [(name, typ, vals[k]) for name, typ, k in MAPCONV_PROPS]
+    crs_items = ([('Name', 'IFCLABEL', crs_name)] if crs_name else []) + \
+                ([('MapUnit', 'IFCLABEL', UNIT_LABEL[map_unit])] if map_unit and not g.get('map_unit_stated') else [])
+    if 'ePSet_MapConversion' not in ids:
+        if not crs_name:
+            sys.exit('--crs EPSG:nnnn is required to add a georeference to a model that has none')
+        if map_unit is None:
+            sys.exit('--map-unit (m, ftUS or ft) is required to add a georeference')
+    host = (f.ids('IFCSITE') or f.ids('IFCPROJECT'))[0]
+    for pset_name, items in (('ePSet_MapConversion', mc_items), ('ePSet_ProjectedCRS', crs_items)):
+        if not items:
+            continue
+        pid, added = set_props(pset_name, items, ids)
+        if pid is None:
+            ps = new('IFCPROPERTYSET(%s,$,%s,$,(%s))' % (fmt(_new_guid()), fmt(pset_name), ','.join('#%d' % i for i in added)))
+            new('IFCRELDEFINESBYPROPERTIES(%s,$,$,$,(#%d),#%d)' % (fmt(_new_guid()), host, ps))
+    return _append(raw, ''.join(extra)) if extra else raw
+
+
 def write_fixed(f, g, fp, out_path, crs_name=None, map_unit=None):
-    """Write a copy of the IFC with the fitted map conversion. Edits the existing IfcMapConversion in place, or for
-    an IFC4/IFC4X3 model without one, appends IfcProjectedCRS + IfcMapConversion on the model context."""
+    """Write a copy of the IFC with the fitted map conversion. Edits the existing IfcMapConversion (or the IFC2x3
+    ePSet_MapConversion) in place, or for a model without one, adds IfcProjectedCRS + IfcMapConversion on the model
+    context (IFC4/IFC4X3) or ePSet_MapConversion + ePSet_ProjectedCRS on the site (IFC2x3)."""
     raw = f.raw
     vals = dict(e=fp['eastings'], n=fp['northings'], h=fp['height'] if fp['height'] is not None else g.get('height', 0.0),
                 a=fp['xa'], b=fp['xo'], s=fp['scale'])
     if g.get('map_conversion_id'):
         mid = g['map_conversion_id']
         a = f.args(mid)
+        if f.type(mid) == 'IFCMAPCONVERSIONSCALED':
+            sys.exit('IfcMapConversionScaled: edit by hand (the fitted scale already includes FactorX/Y)')
         new = 'IFCMAPCONVERSION(%s,%s,%s,%s,%s,%s,%s,%s)' % (fmt(a[0]), fmt(a[1]), fmt(float(vals['e'])),
                                                               fmt(float(vals['n'])), fmt(float(vals['h'])),
                                                               fmt(float(vals['a'])), fmt(float(vals['b'])),
                                                               fmt(float(vals['s'])))
-        pat = re.compile(r'#%d\s*=\s*IFCMAPCONVERSION(SCALED)?\s*\(.*?\)\s*;' % mid, re.S)
-        m = pat.search(raw)
-        if not m:
-            sys.exit('could not locate the map conversion text to replace')
-        if f.type(mid) == 'IFCMAPCONVERSIONSCALED':
-            sys.exit('IfcMapConversionScaled: edit by hand (the fitted scale already includes FactorX/Y)')
-        raw = raw[:m.start()] + '#%d=%s;' % (mid, new) + raw[m.end():]
+        raw = _replace(raw, mid, new)
         if crs_name and g.get('crs_id'):
             cid = g['crs_id']
-            ca = f.args(cid)
-            ca[0] = crs_name
-            pat = re.compile(r'#%d\s*=\s*IFCPROJECTEDCRS\s*\(.*?\)\s*;' % cid, re.S)
-            m = pat.search(raw)
-            raw = raw[:m.start()] + '#%d=IFCPROJECTEDCRS(%s);' % (cid, ','.join(fmt(v) for v in ca)) + raw[m.end():]
+            ca = list(f.args(cid))
+            if ca[0] != crs_name:
+                ca[0] = crs_name
+                ca[1] = None          # the old description named the old CRS
+            raw = _replace(raw, cid, 'IFCPROJECTEDCRS(%s)' % ','.join(fmt(v) for v in ca))
+    elif not f.schema.startswith('IFC4'):
+        raw = _write_psets(f, g, raw, vals, crs_name, map_unit)
     else:
-        if not f.schema.startswith('IFC4'):
-            sys.exit('this model has no IfcMapConversion and is %s; IFC2x3 needs ePSet_MapConversion, which this '
-                     'script does not write. Re-export as IFC4, or add the pset in the authoring tool.' % f.schema)
         if not crs_name:
             sys.exit('--crs EPSG:nnnn is required to add a georeference to a model that has none')
         cid = g.get('context_id')
@@ -655,8 +846,7 @@ def write_fixed(f, g, fp, out_path, crs_name=None, map_unit=None):
         lines = unit + "#%d=IFCPROJECTEDCRS(%s,$,$,$,$,$,#%d);\n#%d=IFCMAPCONVERSION(#%d,#%d,%s,%s,%s,%s,%s,%s);\n" % (
             nid, fmt(crs_name), uref, nid + 1, cid, nid, fmt(float(vals['e'])), fmt(float(vals['n'])),
             fmt(float(vals['h'])), fmt(float(vals['a'])), fmt(float(vals['b'])), fmt(float(vals['s'])))
-        k = raw.rfind('ENDSEC', 0, raw.rfind('END-ISO'))
-        raw = raw[:k] + lines + raw[k:]
+        raw = _append(raw, lines)
     open(out_path, 'w', encoding='utf-8').write(raw)
 
 
@@ -741,7 +931,8 @@ def cmd_check(args):
     if rmsv is not None:
         fnd.append(('ok' if rmsv <= args.tol * 1.5 else 'warn', 'Vertical RMS %.3f %s.' % (rmsv, unit)))
     clean = good
-    if rms > args.tol and len(good) >= 4:
+    worst = max(p['dHz'] for p in good)
+    if (rms > args.tol or worst > 2 * args.tol) and len(good) >= 4:
         fp, clean, dropped = robust_fit(good, args.tol)
         for pid, r in dropped:
             fnd.append(('warn', 'Point %s does not fit the others: %.3f %s off a best fit of the rest, which agree '

@@ -28,7 +28,8 @@ Geo-referencing in IFC).
 | Rotation off by 90 or 180 degrees | Model turned square to the grid | Abscissa and ordinate swapped, or axes swapped | Swap them |
 | TrueNorth disagrees with the rotation | TrueNorth and grid north differ by more than the convergence | TrueNorth left from an earlier setup, or set to grid north with a different sign | Set TrueNorth = grid rotation + meridian convergence, or leave it out |
 | Origin outside the CRS area of use | Lat/long in another state or the ocean | Wrong zone, swapped Eastings/Northings, or wrong unit | Fix the zone or the order |
-| Site lat/long far from the map origin | Hundreds of metres or more apart | Two georeferences out of step | Make the site lat/long agree with the map conversion |
+| Eastings and Northings swapped | Every residual the same, equal to (N - E, E - N); or the site lat/long lands on the exchanged pair | Fields entered in the wrong order | Exchange them (`fit --write` does) |
+| Site lat/long far from the map origin | Hundreds of metres or more apart | Two georeferences out of step, or the wrong zone | If `check` names an EPSG code in which the site lands on the stored Eastings/Northings, the CRS names the wrong zone: set that code. Otherwise make the site lat/long agree with the map conversion |
 | One point does not fit the others | One large residual, the rest within tolerance | A typo in the field book or the control file, a wrong tag, or a model error at that spot | Check that point; never edit it to make the fit pass |
 | No vertical datum | Heights on an unstated datum | Not entered | State it (for example NAVD88, or project datum with the benchmark) |
 
