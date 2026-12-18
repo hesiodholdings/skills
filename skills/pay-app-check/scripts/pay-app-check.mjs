@@ -825,7 +825,8 @@ var COL_LETTER = {
   retainage: "I"
 };
 var CO_RE = /^(c\.?o\.?|pco|cco|change\s*order)\s*[-#:]?\s*\d*\b|\bchange\s*order\b/i;
-var isCo = (item, desc) => CO_RE.test(item.trim()) || CO_RE.test(desc.trim());
+var CO_DESC_RE = /^(c\.?o\.?|pco|cco)\s*(#|no\.?|-|:|\s)\s*\d+\b|\bchange\s*order\b/i;
+var isCo = (item, desc) => CO_RE.test(item.trim()) || CO_DESC_RE.test(desc.trim());
 var cents = (v) => {
   const n = parseNumber(v);
   return n === null ? void 0 : toCents(n);
@@ -946,14 +947,22 @@ function uniqueItem(lines, item, notes) {
 function fromSheets(sheets, format) {
   const notes = [];
   let table = null;
+  let headerRows = 1;
   for (let s = 0; s < sheets.length && !table; s++) {
     const rows2 = sheets[s].rows;
     for (let r = 0; r < rows2.length; r++) {
       const cols = mapHeader(rows2[r]);
-      if (cols) {
-        table = { sheet: s, header: r, cols };
-        break;
+      if (!cols) continue;
+      table = { sheet: s, header: r, cols };
+      const next = rows2[r + 1];
+      if (next && next.some((c) => c.trim()) && numericCells(next).length === 0) {
+        const both2 = mapHeader(rows2[r].map((c, i2) => `${c} ${next[i2] ?? ""}`.trim()));
+        if (both2 && both2.size > cols.size) {
+          table.cols = both2;
+          headerRows = 2;
+        }
       }
+      break;
     }
   }
   if (!table) throw new TableInputError("No G703 table found: no header row has a 'Scheduled Value' column.");
@@ -962,9 +971,9 @@ function fromSheets(sheets, format) {
   const lines = [];
   const totals = {};
   let pctRaw = [];
-  const used = /* @__PURE__ */ new Set([table.header]);
+  const used = /* @__PURE__ */ new Set([table.header, table.header + headerRows - 1]);
   let end = rows.length;
-  for (let r = table.header + 1; r < rows.length; r++) {
+  for (let r = table.header + headerRows; r < rows.length; r++) {
     const row = rows[r];
     const item = col(row, "item").trim();
     const desc = col(row, "description").trim();
@@ -1029,10 +1038,19 @@ function fromSheets(sheets, format) {
   const g702 = {};
   let rw = null, rs = null, both = null, appNo = null, periodTo = null;
   let co = null;
+  let retHeading = 0;
   sheets.forEach((sh, s) => sh.rows.forEach((row, r) => {
     if (s === table.sheet && r >= table.header && r < end && used.has(r)) return;
-    const text = norm(rowText(row));
+    let text = norm(rowText(row));
     if (!text) return;
+    if (/^(5\.?\s*)?(retainage|retention)\s*:?$/.test(text) && numericCells(row).length === 0) {
+      retHeading = 3;
+      return;
+    }
+    if (retHeading > 0) {
+      retHeading--;
+      if (!/retainage|retention/.test(text) && /^[ab][.)]?\s/.test(text)) text = `retainage ${text}`;
+    }
     const nums = numericCells(row);
     if (/application (no|number|#)/.test(text) && nums.length) {
       appNo = nums[0].n;
@@ -1055,12 +1073,13 @@ function fromSheets(sheets, format) {
       co.this_period_deductions = toCents(Math.abs(nums[1].n));
       return;
     }
+    const rateLike = (c) => /%\s*$/.test(c.trim()) || !/[$,]/.test(c) && Math.abs(parseNumber(c) ?? 1e9) <= 100;
     const pctInLabel = /(\d+(?:\.\d+)?)\s*%/.exec(row.filter((c) => /%/.test(c)).join(" "));
-    if (/(retainage|retention)/.test(text) && /(rate|percent|%)\s*$/.test(text) && !/stored|completed/.test(text) && nums.length === 1) {
+    if (/(retainage|retention)/.test(text) && /(rate|percent|%)\s*$/.test(text) && !/stored|completed/.test(text) && nums.length === 1 && rateLike(nums[0].c)) {
       both = readRate(nums[0].c);
       return;
     }
-    if (/(retainage|retention)/.test(text) && /(rate|percent)/.test(text) && nums.length === 1) {
+    if (/(retainage|retention)/.test(text) && /(rate|percent)/.test(text) && !/variable/.test(text) && nums.length === 1 && rateLike(nums[0].c)) {
       const rate = readRate(nums[0].c);
       if (/stored/.test(text)) rs = rate;
       else if (/completed|work/.test(text)) rw = rate;
@@ -1243,10 +1262,10 @@ function runPayAppCheck(app, prior2, opts = {}) {
   if (has("total_completed_and_stored")) {
     money("g702_total_completed", "error", gl("total_completed_and_stored"), null, "4", "total_completed_and_stored", "Line 4 = sum of G703 (D + E + F)", sumG, g.total_completed_and_stored, "Total completed and stored to date does not tie to the G703 lines.");
   }
-  if (rw !== null && has("retainage_completed_work")) {
+  if (rw !== null && has("retainage_completed_work") && !retainageAccepted(app, "work", g.retainage_completed_work)) {
     money("g702_retainage_completed_work", "error", gl("retainage_completed_work"), null, "5a", "retainage_completed_work", `Line 5a = ${rw}% x sum of G703 (D + E)`, percentOf(sumDE, rw), g.retainage_completed_work, `Retainage on completed work is not ${rw}% of work completed (${fmt(sumDE)}).`, 1);
   }
-  if (rs !== null && has("retainage_stored_materials")) {
+  if (rs !== null && has("retainage_stored_materials") && !retainageAccepted(app, "stored", g.retainage_stored_materials)) {
     money("g702_retainage_stored_materials", "error", gl("retainage_stored_materials"), null, "5b", "retainage_stored_materials", `Line 5b = ${rs}% x sum of G703 F`, percentOf(sumF, rs), g.retainage_stored_materials, `Retainage on stored material is not ${rs}% of stored material (${fmt(sumF)}).`, 1);
   }
   if (has("total_retainage")) {
@@ -1283,6 +1302,7 @@ function runPayAppCheck(app, prior2, opts = {}) {
   let continuity = null;
   if (prior2) {
     const byItem = new Map(prior2.lines.map((l) => [l.item, l]));
+    const hasPrevColumn = app.lines.some((l) => l.values.previous !== void 0);
     let matched = 0;
     for (const l of app.lines) {
       const p = byItem.get(l.item);
@@ -1290,7 +1310,8 @@ function runPayAppCheck(app, prior2, opts = {}) {
       matched++;
       const name = lineName(l);
       const priorDone = (p.values.previous ?? 0) + (p.values.this_period ?? 0);
-      if (l.values.previous !== void 0) {
+      if (hasPrevColumn) {
+        const d = l.values.previous ?? 0;
         const priorG = priorDone + (p.values.stored ?? 0);
         money(
           "prior_previous_column",
@@ -1301,8 +1322,8 @@ function runPayAppCheck(app, prior2, opts = {}) {
           "previous",
           "D = prior application's D + E (work completed to date; stored material stays in F until installed)",
           priorDone,
-          l.values.previous,
-          `${name}: 'from previous application' does not equal the work completed to date on application ${prior2.application_no ?? "(prior)"}.${l.values.previous === priorG && priorG !== priorDone ? " It equals the prior total including stored material, which counts stored material as work in place." : ""}`
+          d,
+          `${name}: 'from previous application' does not equal the work completed to date on application ${prior2.application_no ?? "(prior)"}.${d === priorG && priorG !== priorDone ? " It equals the prior total including stored material, which counts stored material as work in place." : ""}`
         );
       }
       if (!l.change_order && l.values.scheduled_value !== void 0 && p.values.scheduled_value !== void 0 && l.values.scheduled_value !== p.values.scheduled_value) {
@@ -1366,6 +1387,14 @@ function runPayAppCheck(app, prior2, opts = {}) {
     reading_notes: app.notes
   };
 }
+function retainageAccepted(app, part, stated) {
+  const rate = part === "work" ? app.retainage_pct_work : app.retainage_pct_stored;
+  if (rate === null) return false;
+  const base = (l) => part === "work" ? (l.values.previous ?? 0) + (l.values.this_period ?? 0) : l.values.stored ?? 0;
+  const onTotal = percentOf(sum(app.lines.map(base)), rate);
+  const byLine = sum(app.lines.map((l) => percentOf(base(l), rate)));
+  return Math.abs(stated - onTotal) <= 1 || Math.abs(stated - byLine) <= 1;
+}
 function corrected(app, prior2) {
   const g = app.g702;
   const lineSum = (k) => sum(app.lines.map((l) => l.values[k]));
@@ -1375,8 +1404,8 @@ function corrected(app, prior2) {
   const rw = app.retainage_pct_work, rs = app.retainage_pct_stored;
   let r5a, r5b, basis;
   if (rw !== null && (rs !== null || f === 0)) {
-    r5a = percentOf(de, rw);
-    r5b = percentOf(f, rs ?? 0);
+    r5a = g.retainage_completed_work !== void 0 && retainageAccepted(app, "work", g.retainage_completed_work) ? g.retainage_completed_work : percentOf(de, rw);
+    r5b = rs !== null && g.retainage_stored_materials !== void 0 && retainageAccepted(app, "stored", g.retainage_stored_materials) ? g.retainage_stored_materials : percentOf(f, rs ?? 0);
     basis = "rates";
   } else if (app.lines.some((l) => l.values.retainage !== void 0)) {
     r5a = lineSum("retainage");

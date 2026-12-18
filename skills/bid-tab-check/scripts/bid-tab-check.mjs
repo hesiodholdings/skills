@@ -1084,7 +1084,7 @@ function priceBidder(b, items, t, out2, isEstimate) {
   }
   const asRead = sum([...priced.values()].map((p) => p.written ?? 0));
   const corrected = sum([...priced.values()].map((p) => p.corrected ?? 0));
-  if (b.total !== null && b.total !== asRead) {
+  if (b.total !== null && b.total !== asRead && Math.abs(b.total - unroundedSum(b, items, tolC)) > tolC) {
     out2.push({
       code: "total_addition_error",
       severity: sev,
@@ -1101,6 +1101,18 @@ function priceBidder(b, items, t, out2, isEstimate) {
     });
   }
   return { priced, asRead, corrected };
+}
+function unroundedSum(b, items, tolC) {
+  let big = 0n;
+  for (const it of items) {
+    const e = b.entries.get(it.item);
+    if (!e || e.unit_price === null && e.extension === null) continue;
+    const q = it.quantity === null ? null : toTenThousandths(it.quantity), p = e.unit_price === null ? null : toTenThousandths(e.unit_price);
+    const exact = q !== null && p !== null ? extend(it.quantity, e.unit_price) : null;
+    if (q !== null && p !== null && (e.extension === null || Math.abs(e.extension - exact) <= tolC)) big += q * p;
+    else big += BigInt(e.extension ?? exact ?? 0) * 1000000n;
+  }
+  return Number(divideRounded(big, 1000000n));
 }
 function rankOf(rows) {
   const sorted = [...rows].sort((a2, b) => a2.v - b.v || a2.name.localeCompare(b.name));
