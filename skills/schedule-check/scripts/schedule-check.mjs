@@ -1475,7 +1475,9 @@ function readCalendarElement(c, issue2) {
   };
   if (baseUid && baseUid !== "-1") out2.baseUid = baseUid;
   const byDate = /* @__PURE__ */ new Map();
-  const addException = (days, working, name) => {
+  const addException = (days, working, name, times) => {
+    const h = working ? workingHours(times) : void 0;
+    if (h !== void 0 && h > 0) out2.exceptionHours = Math.max(out2.exceptionHours ?? 0, h);
     for (const date of days) {
       const e = { date, working };
       if (name) e.name = name;
@@ -1492,7 +1494,7 @@ function readCalendarElement(c, issue2) {
         issue2("badException", `${w}.WeekDays`, "an exception day has no readable period; skipped");
         continue;
       }
-      addException(days, working, void 0);
+      addException(days, working, void 0, child(d, "WorkingTimes"));
       continue;
     }
     const day = DAY_TYPES[type];
@@ -1519,7 +1521,7 @@ function readCalendarElement(c, issue2) {
       issue2("badException", `${w}.Exceptions[${name ?? ""}]`, "an exception has no readable period; skipped");
       continue;
     }
-    addException(days, flag(valueOf(x, "DayWorking")), name);
+    addException(days, flag(valueOf(x, "DayWorking")), name, child(x, "WorkingTimes"));
   }
   if (child(c, "WorkWeeks")) issue2("workWeeksNotRead", `${w}.WorkWeeks`, "work weeks for date ranges are not read; the default week is used");
   out2.exceptions = [...byDate.values()].sort((a2, b) => cmp3(a2.date, b.date));
@@ -1546,7 +1548,8 @@ function resolveCalendars(reads, defaultHours, issue2) {
     if (!known) issue2("noWorkWeek", `${w}.WeekDays`, "the calendar names no work week; read as Monday to Friday");
     const workweek = known ? order.filter((d) => day(d)?.working) : order.slice(0, 5);
     const hours = workweek.map((d) => day(d)?.hours).filter((h) => h !== void 0 && h > 0);
-    let hoursPerDay = hours.length ? Math.max(...hours) : defaultHours;
+    const listed = ch.map((x) => x.exceptionHours).find((x) => x !== void 0);
+    let hoursPerDay = hours.length ? Math.max(...hours) : listed ?? defaultHours;
     if (!(hoursPerDay > 0 && hoursPerDay <= 24)) hoursPerDay = 8;
     const cal = {
       id: r.uid,
@@ -3168,6 +3171,13 @@ function startFromN(c, finish, days) {
   if (!worksOn(c, finish)) throw new RangeError(`${dateOf(finish)} is not a workday of calendar ${c.id}`);
   return movePointN(c, finish + 1, -days);
 }
+function earliestStartForFinishN(c, finish, days) {
+  if (!hasWeek(c)) {
+    const first = c.extraWorkdays[0];
+    if (first !== void 0 && countWorkdaysN(c, first, finish + 1) < days) return first;
+  }
+  return startFromN(c, finish, days);
+}
 
 // ../../../hesiod-checks-api/src/schedule/engine/cpm.ts
 var cmp5 = (a2, b) => a2 < b ? -1 : a2 > b ? 1 : 0;
@@ -3201,7 +3211,7 @@ function startFromStartBound(n, p) {
 }
 function startFromFinishBound(n, p) {
   if (n.shape !== "span") return startFromStartBound(n, p);
-  return startFromN(n.cal, nextWorkdayN(n.cal, p - 1), n.days);
+  return earliestStartForFinishN(n.cal, nextWorkdayN(n.cal, p - 1), n.days);
 }
 function finishFromStartLimit(n, p) {
   if (n.shape === "startMilestone") return prevWorkdayN(n.cal, p);
@@ -4908,12 +4918,36 @@ var CHECKS = [
       const a2 = byId.get(id), delay = c.p.criticalPathTestDelay;
       const started = c.dates.get(id).status === "inProgress";
       const delayed = started ? { ...a2, remainingDuration: remainingDurationOf(a2) + delay } : { ...a2, originalDuration: a2.originalDuration + delay, ...a2.remainingDuration !== void 0 ? { remainingDuration: a2.remainingDuration + delay } : {} };
-      const after = cpm({ ...c.s, activities: c.s.activities.map((x) => x.id === id ? delayed : x) });
+      const delayedFloat = floatAnalysis({ ...c.s, activities: c.s.activities.map((x) => x.id === id ? delayed : x) }, { maxPaths: 0 });
+      const after = delayedFloat.cpm;
       const fm = c.finishMilestone;
       const end = (r) => fm ? r.activities.find((x) => x.id === fm.id).earlyFinish ?? r.earlyFinish : r.earlyFinish;
       const w = c.cal(a2.calendarId);
       const moved = countWorkdaysN(w, dayNumber(end(c.cpm)) + 1, dayNumber(end(after)) + 1);
-      const failed = moved < delay;
+      let reaches;
+      if (fm && after.activities.find((x) => x.id === fm.id).status !== "complete") {
+        const drivers = /* @__PURE__ */ new Map();
+        for (const l of delayedFloat.links)
+          if (l.driving) drivers.set(l.succId, [...drivers.get(l.succId) ?? [], { predId: l.predId, fromFinish: l.type[0] === "F" }]);
+        const seen = /* @__PURE__ */ new Set([fm.id]);
+        const stack = [fm.id];
+        reaches = false;
+        while (stack.length && !reaches) {
+          for (const d of drivers.get(stack.pop()) ?? []) {
+            if (d.predId === id) {
+              if (d.fromFinish) reaches = true;
+              continue;
+            }
+            if (!seen.has(d.predId)) {
+              seen.add(d.predId);
+              stack.push(d.predId);
+            }
+          }
+        }
+      } else {
+        reaches = delayedFloat.longestPath.includes(id);
+      }
+      const failed = !reaches;
       const metric = { count: moved, population: delay, text: `${moved} of ${delay} workdays` };
       return {
         metric,
