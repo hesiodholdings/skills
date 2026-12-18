@@ -3,7 +3,7 @@
 **by [Hesiod](https://hesiodholdings.com)**. Hesiod Holdings designs, builds and runs custom AI agents and data
 systems on the software a company already runs.
 
-Seven [Agent Skills](https://agentskills.io) for construction work. Each one pairs instructions for the model with a
+Eight [Agent Skills](https://agentskills.io) for construction work. Each one pairs instructions for the model with a
 script that does the exact part: dates, float, quotes, sums and lookups. They run locally, need no API key, and work
 in Claude, OpenAI Codex, GitHub Copilot, Cursor and any agent that reads `SKILL.md`.
 
@@ -15,6 +15,7 @@ in Claude, OpenAI Codex, GitHub Copilot, Cursor and any agent that reads `SKILL.
 | [pay-app-check](skills/pay-app-check) | G702/G703 pay application to the cent: arithmetic, retainage, continuity, over/under billing. |
 | [bid-tab-check](skills/bid-tab-check) | Bid tab extensions, corrected ranking, unbalanced and front-loaded unit prices. |
 | [bid-set-equipment-check](skills/bid-set-equipment-check) | Plant bid set (specs, drawings, I/O lists, addenda): page-cited equipment register, count mismatches incl. future positions, new units in existing structures, addendum cost adds, package split, test and submittal requirements; every quote verified. |
+| [ifc-georeference-check](skills/ifc-georeference-check) | IFC model vs the map and the survey: CRS, units, scale, rotation and datum checks, control residuals, the usual causes (wrong foot, grid vs ground, rotation sign) diagnosed, a corrected map conversion written back. |
 | [permit-lookup](skills/permit-lookup) | Permits a US project type triggers and each state's programs, from the EntitleHQ permitting catalog. |
 
 Every skill folder has a small invented sample to try it on.

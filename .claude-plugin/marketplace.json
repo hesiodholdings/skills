@@ -13,7 +13,7 @@
       "name": "construction-skills",
       "source": "./",
       "strict": false,
-      "description": "Seven construction skills: change-order recovery, schedule check (P6/MS Project, CPM, DCMA 14), submittal check, pay-app check, bid-tab check, bid-set equipment check and permit lookup (EntitleHQ catalog). Scripts do the exact work; no API key needed.",
+      "description": "Eight construction skills: change-order recovery, schedule check (P6/MS Project, CPM, DCMA 14), submittal check, pay-app check, bid-tab check, bid-set equipment check, IFC georeference check and permit lookup (EntitleHQ catalog). Scripts do the exact work; no API key needed.",
       "version": "1.0.0",
       "author": {
         "name": "Hesiod Holdings",
@@ -30,7 +30,11 @@
         "pay-application",
         "bid-tab",
         "permits",
-        "bid-set"
+        "bid-set",
+        "ifc",
+        "bim",
+        "georeference",
+        "gis"
       ],
       "category": "productivity",
       "skills": [
@@ -40,7 +44,8 @@
         "./skills/pay-app-check",
         "./skills/bid-tab-check",
         "./skills/permit-lookup",
-        "./skills/bid-set-equipment-check"
+        "./skills/bid-set-equipment-check",
+        "./skills/ifc-georeference-check"
       ]
     },
     {
